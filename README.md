@@ -159,3 +159,8 @@ requirements.lock                   Aggregate development snapshot
 Configuration comes from repository-root `.env` or environment variables. APP_ENV_FILE selects another file; MEDIA_ROOT, RUNTIME_DIR and WORKER_LOG_FILE accept absolute paths or paths relative to the repository, independent of process cwd. Logs default to stderr. TMPDIR controls Python temporary storage on Linux. No `.env`, virtual environment, database data directory or browser cache belongs in source control. Use `python -m scripts.audit_repository --output var/audit/repository.json` to inspect the source-only manifest before packaging. The Linux readiness audit records the workspace state before Git initialization and publication.
 
 
+
+## License
+
+Original project code is licensed under the [MIT License](LICENSE).
+Third-party assets and media fixtures retain their included licenses and notices.
