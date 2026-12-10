@@ -1,0 +1,2 @@
+# Exact installed snapshot; Linux mirror/wheel availability remains unverified.
+ruff==0.17.6

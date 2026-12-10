@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Stagepass | Events, from first seat to final encore</title>
+  <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body data-demo="{{ 'true' if development else 'false' }}">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead"><a class="brand" href="/"><img src="/static/mark.svg" width="32" height="32" alt="">Stagepass</a>
+    <nav aria-label="Main navigation" id="topnav"><a href="/">Explore events</a><a href="/login">Sign in</a></nav></header>
+  <div id="layout"><aside id="sidebar" hidden></aside><main id="content" tabindex="-1"><p class="loading">Loading events…</p></main></div>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <footer>Stagepass <span>Local development edition · Fictional events · Simulated payments</span><a href="/docs">API documentation</a></footer>
+</body>
+</html>
+

@@ -1,0 +1,3 @@
+# Exact installed snapshot; Linux mirror/wheel availability remains unverified.
+-r test.txt
+playwright==1.65.3

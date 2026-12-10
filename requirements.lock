@@ -1,0 +1,5 @@
+# Complete development snapshot; use requirements/runtime.txt for runtime only.
+-r requirements/runtime.txt
+-r requirements/test.txt
+-r requirements/browser.txt
+-r requirements/lint.txt
