@@ -209,8 +209,15 @@ def test_api_docs_use_only_local_assets(browser, live_server):
 
     page.route("**/*", route)
     page.goto(live_server + "/docs")
-    expect(page.locator(".swagger-ui .info h2")).to_contain_text("Stagepass")
-    expect(page.locator(".opblock").first).to_be_visible()
+    expect(page.get_by_role("heading", name="Stagepass API reference", exact=True)).to_be_visible()
+    expect(page.get_by_role("link", name="OpenAPI JSON", exact=True)).to_have_attribute(
+        "href", "/openapi.json"
+    )
+    operation = page.locator("details[data-api-operation]").filter(
+        has=page.locator("summary", has_text="POST /api/v1/events/{event_id}/reservations")
+    )
+    operation.locator("summary").click()
+    expect(operation.get_by_role("cell", name="Idempotency-Key", exact=True)).to_be_visible()
     assert remote == []
     page.close()
 
@@ -267,7 +274,7 @@ def test_platform_administration_workflow(browser, live_server):
     page.get_by_label("Organizer", exact=True).select_option(label="Audit Organizer")
     page.get_by_label("Full name").fill("Audit Organizer Admin")
     page.get_by_label("Email", exact=True).fill("audit-organizer@demo.test")
-    page.get_by_label("Temporary password").fill("DemoAuditPassword!42")
+    page.get_by_label("Temporary password").fill(TEST_PASSWORD)
     page.get_by_label("Role", exact=True).select_option("org_admin")
     page.get_by_role("button", name="Create account", exact=True).click()
     expect(page.get_by_role("cell", name="audit-organizer@demo.test", exact=True)).to_be_visible()

@@ -42,7 +42,14 @@ templates = Jinja2Templates(directory=ROOT / "templates")
 
 @app.get("/docs", include_in_schema=False)
 def api_docs(request: Request):
-    return templates.TemplateResponse(request=request, name="docs.html", context={})
+    return templates.TemplateResponse(
+        request=request,
+        name="docs.html",
+        context={
+            "schema": app.openapi(),
+            "methods": ("get", "post", "put", "patch", "delete", "head", "options"),
+        },
+    )
 
 
 def error(request, code, message, status, details=None):

@@ -1,4 +1,10 @@
-"""Development-only fictional data; password rotation requires an explicit command."""
+"""Development-only fictional fixtures.
+
+Supply STAGEPASS_DEMO_PASSWORD through the process environment before seeding.
+Run ``python -m app.seed --reset-demo-passwords`` with a new environment value
+to rotate existing demo accounts and revoke their sessions without changing
+events, orders or tickets. Both operations are disabled outside development.
+"""
 
 import argparse
 import os

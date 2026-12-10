@@ -7,11 +7,12 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_DIRS = {"app", "docs", "fixtures", "migrations", "requirements", "scripts", "tests"}
+SOURCE_DIRS = {"app", "fixtures", "migrations", "requirements", "scripts", "tests"}
 SOURCE_FILES = {
     ".gitignore",
     ".env.example",
     "README.md",
+    "LICENSE",
     "pyproject.toml",
     "alembic.ini",
     "requirements.lock",

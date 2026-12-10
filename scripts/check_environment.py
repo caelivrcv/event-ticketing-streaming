@@ -10,7 +10,7 @@ from app.modules.streaming import checksum
 
 def main():
     failures = []
-    for name in ("bootstrap.min.css", "swagger-ui.css", "swagger-ui-bundle.js"):
+    for name in ("bootstrap.min.css",):
         path = PROJECT_ROOT / "app/static/vendor" / name
         try:
             with path.open("rb") as asset:

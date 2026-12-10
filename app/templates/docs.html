@@ -1,1 +1,61 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stagepass API documentation</title><link rel="stylesheet" href="/static/vendor/swagger-ui.css"><link rel="icon" href="/static/mark.svg"></head><body><div id="swagger-ui"></div><script src="/static/vendor/swagger-ui-bundle.js"></script><script src="/static/docs.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Stagepass API reference</title>
+  <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <a class="brand" href="/">Stagepass</a>
+    <nav aria-label="API navigation"><a href="/openapi.json">OpenAPI JSON</a><a href="/">Explore events</a></nav>
+  </header>
+  <main id="content" tabindex="-1">
+    <h1>Stagepass API reference</h1>
+    <p>{{ schema.info.description }}</p>
+    <p class="muted">API version {{ schema.info.version }}. Read-only documentation generated from the OpenAPI schema. Interactive request execution is not included.</p>
+    <p>Routes marked as authenticated accept bearer tokens. Browser cookie mutations also require a CSRF token. Reservation, payment and access commands document their idempotency headers below.</p>
+    <h2>Endpoints</h2>
+    {% for path, operations in schema.paths.items() %}
+      {% for method, operation in operations.items() if method in methods %}
+        <details class="panel" data-api-operation="{{ method }}" id="{{ operation.operationId }}">
+          <summary>{{ method | upper }} {{ path }}</summary>
+          <h3>{{ operation.summary }}</h3>
+          {% if operation.description %}<p>{{ operation.description }}</p>{% endif %}
+          {% if operation.security %}<p><strong>Authentication required</strong></p>{% endif %}
+          {% if operation.parameters %}
+            <h3>Parameters</h3>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th scope="col">Name</th><th scope="col">Location</th><th scope="col">Required</th><th scope="col">Schema</th></tr></thead>
+                <tbody>{% for parameter in operation.parameters %}<tr>
+                  <td>{{ parameter.name }}</td><td>{{ parameter["in"] }}</td>
+                  <td>{{ "Yes" if parameter.get("required") else "No" }}</td>
+                  <td><code>{{ parameter.get("schema", {}) | tojson }}</code></td>
+                </tr>{% endfor %}</tbody>
+              </table>
+            </div>
+          {% endif %}
+          {% if operation.requestBody %}
+            <h3 class="mt-4">Request body</h3>
+            <pre>{{ operation.requestBody | tojson(indent=2) }}</pre>
+          {% endif %}
+          <h3 class="mt-4">Responses</h3>
+          {% for code, response in operation.responses.items() %}
+            <p><strong>{{ code }}</strong> {{ response.description }}</p>
+            {% if response.content %}<pre>{{ response.content | tojson(indent=2) }}</pre>{% endif %}
+          {% endfor %}
+        </details>
+      {% endfor %}
+    {% endfor %}
+    <h2>Schemas</h2>
+    {% for name, model in schema.components.schemas.items() %}
+      <details class="panel"><summary>{{ name }}</summary><pre>{{ model | tojson(indent=2) }}</pre></details>
+    {% endfor %}
+  </main>
+</body>
+</html>

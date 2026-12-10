@@ -126,6 +126,13 @@ def test_openapi_contracts_and_offline_documentation(customer):
     assert confirm["security"] == [{"HTTPBearer": []}]
     docs = customer.get("/docs")
     assert docs.status_code == 200 and "https://cdn" not in docs.text
-    assert customer.get("/static/vendor/swagger-ui-bundle.js").status_code == 200
+    assert "Stagepass API reference" in docs.text and 'href="/openapi.json"' in docs.text
+    assert "Idempotency-Key" in docs.text and "OrderDetail" in docs.text
+    assert "<script" not in docs.text.lower()
+    assert "POST /api/v1/events/{event_id}/reservations" in docs.text
+    assert "swagger-ui" not in docs.text.lower()
+    for asset in ("swagger-ui-bundle.js", "swagger-ui.css"):
+        assert customer.get("/static/vendor/" + asset).status_code == 404
+    assert customer.get("/static/docs.js").status_code == 404
     missing = customer.get("/api/v1/nonexistent")
     assert missing.status_code == 404 and "error" in missing.json()
