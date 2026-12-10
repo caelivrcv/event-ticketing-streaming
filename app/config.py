@@ -12,7 +12,7 @@ if not ENV_FILE.is_absolute():
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
-    database_url: str = "postgresql+psycopg://stagepass:stagepass@localhost:5432/stagepass"
+    database_url: str
     app_env: str = "development"
     cookie_secure: bool = False
     reservation_seconds: int = Field(default=600, gt=0)

@@ -143,6 +143,7 @@ test -r fixtures/media/welcome.webm
 python -m scripts.check_environment
 python -m alembic upgrade head
 python -m alembic check
+# Supply STAGEPASS_DEMO_PASSWORD locally as described in README before first seeding.
 python -m app.seed
 python -m app.seed  # should report existing demo and make no changes
 ```

@@ -1,5 +1,6 @@
 from datetime import timedelta
 from app.db import now
+from conftest import TEST_PASSWORD
 
 
 def test_platform_bootstraps_isolated_organizer_and_team(clients):
@@ -16,13 +17,11 @@ def test_platform_bootstraps_isolated_organizer_and_team(clients):
             "name": "Fable Admin",
             "email": "admin@fable.test",
             "role": "org_admin",
-            "password": "FictionalPassword!42",
+            "password": TEST_PASSWORD,
         },
     )
     assert account.status_code == 201 and "password_hash" not in account.json()
-    token = platform.post(
-        "/api/v1/auth/login", json={"email": "admin@fable.test", "password": "FictionalPassword!42"}
-    )
+    token = platform.post("/api/v1/auth/login", json={"email": "admin@fable.test", "password": TEST_PASSWORD})
     assert token.status_code == 200
     from fastapi.testclient import TestClient
     from app.main import app
@@ -42,7 +41,7 @@ def test_platform_bootstraps_isolated_organizer_and_team(clients):
                 "name": "No Escalation",
                 "email": "bad@fable.test",
                 "role": "superadmin",
-                "password": "FictionalPassword!42",
+                "password": TEST_PASSWORD,
             },
         )
         assert escalation.status_code == 422

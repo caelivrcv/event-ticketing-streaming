@@ -1,10 +1,13 @@
 import os
+import secrets
 from pathlib import Path
 import pytest
 from dotenv import dotenv_values
 from database_safety import validate_test_database
 
 ROOT = Path(__file__).resolve().parents[1]
+TEST_PASSWORD = secrets.token_urlsafe(24)
+os.environ["STAGEPASS_DEMO_PASSWORD"] = TEST_PASSWORD
 
 # Never silently point destructive fixtures at the development database.
 TEST_URL = os.environ.get("TEST_DATABASE_URL")
@@ -18,6 +21,7 @@ if TEST_URL:
         os.environ.get("TEST_ALLOW_DATABASE_RESET"),
     )
     os.environ["DATABASE_URL"] = TEST_URL
+    os.environ["APP_ENV"] = "development"
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -60,9 +64,7 @@ def clients():
     def get(email="customer@demo.test"):
         if email not in pool:
             client = TestClient(app)
-            response = client.post(
-                "/api/v1/auth/login", json={"email": email, "password": "DemoStagepass!42"}
-            )
+            response = client.post("/api/v1/auth/login", json={"email": email, "password": TEST_PASSWORD})
             assert response.status_code == 200, response.text
             client.headers["Authorization"] = "Bearer " + response.json()["access_token"]
             client.cookies.clear()

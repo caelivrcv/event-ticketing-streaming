@@ -8,7 +8,7 @@ import sys
 import time
 import httpx
 import pytest
-from conftest import purchase
+from conftest import TEST_PASSWORD, purchase
 from app.browser_support import launch_options
 from app.config import PROJECT_ROOT, settings
 
@@ -69,7 +69,7 @@ def browser(live_server):
 def sign_in(page, base, email):
     page.goto(base + "/login")
     page.get_by_label("Email", exact=True).fill(email)
-    page.get_by_label("Password", exact=True).fill("DemoStagepass!42")
+    page.get_by_label("Password", exact=True).fill(TEST_PASSWORD)
     page.get_by_role("button", name="Sign in", exact=True).click()
     page.wait_for_url(lambda url: "/login" not in str(url))
 

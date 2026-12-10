@@ -4,11 +4,14 @@ All business routes are under `/api/v1`. Swagger UI is local at `/docs`; schemas
 
 ## Authentication
 
-```http
-POST /api/v1/auth/login
-Content-Type: application/json
+Use your locally assigned development password; do not put its value in command history or a JSON file:
 
-{"email":"customer@demo.test","password":"DemoStagepass!42"}
+```bash
+export STAGEPASS_DEMO_EMAIL='customer@demo.test'
+# STAGEPASS_DEMO_PASSWORD must contain the password assigned locally at seed time.
+python -c 'import json,os,sys; json.dump({"email":os.environ["STAGEPASS_DEMO_EMAIL"],"password":os.environ["STAGEPASS_DEMO_PASSWORD"]},sys.stdout)' | \
+  curl --fail --silent --show-error "${STAGEPASS_BASE_URL:-http://127.0.0.1:8000}/api/v1/auth/login" \
+  -H 'Content-Type: application/json' --data-binary @-
 ```
 
 The response contains `user`, `access_token`, `token_type` and `csrf_token`. Mobile clients keep the bearer token in operating-system secure storage and send `Authorization: Bearer <token>`. Browser login additionally sets the session and CSRF cookies; subsequent mutations send `X-CSRF-Token`. Session duration defaults to eight hours. Logout deletes that session from PostgreSQL.

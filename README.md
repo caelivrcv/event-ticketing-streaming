@@ -28,6 +28,7 @@ cp .env.example .env
 # Edit DATABASE_URL to the supplied host/port/role/password before continuing.
 python -m scripts.check_environment
 python -m alembic upgrade head
+# Supply STAGEPASS_DEMO_PASSWORD using the hidden prompt under Demo accounts.
 python -m app.seed
 ```
 
@@ -48,9 +49,26 @@ Dependencies must be installed initially. **Runtime requires no internet**, CDN,
 
 ## Demo accounts
 
-Run the seed only with `APP_ENV=development`. It is transactional and repeatable: once `super@demo.test` exists, rerunning makes no changes. It never resets passwords or wipes data. Use a fresh development database to recreate the complete fixture. Demo account hints appear in the login page only in development mode.
+Run the seed only with `APP_ENV=development`. Its functions also enforce that boundary. It is transactional and repeatable: once `super@demo.test` exists, rerunning makes no changes. It never resets passwords or wipes data. Use a fresh development database to recreate the complete fixture. Demo account hints appear in the login page only in development mode.
 
-All seeded accounts use **`DemoStagepass!42`**.
+Before the first seed, supply `STAGEPASS_DEMO_PASSWORD` locally. Choose 12–256 characters without surrounding whitespace and keep it in your local password manager. No password is embedded in the repository or printed by the seed command.
+
+```bash
+read -r -s -p "Choose a local demo password: " STAGEPASS_DEMO_PASSWORD
+printf '\n'
+export STAGEPASS_DEMO_PASSWORD
+python -m app.seed
+```
+
+In PowerShell, use `Read-Host -AsSecureString` and assign its value to the process environment:
+
+```powershell
+$demoPassword = Read-Host 'Choose a local demo password' -AsSecureString
+$env:STAGEPASS_DEMO_PASSWORD = [System.Net.NetworkCredential]::new('', $demoPassword).Password
+python -m app.seed
+```
+
+Repeat seeding never changes existing accounts. To deliberately rotate only the nine demo passwords, set the new local value and run `python -m app.seed --reset-demo-passwords`. This development-only operation revokes their sessions and preserves events, purchases and tickets. Existing databases are not automatically rotated by this update. Unset the value after using the development tools. See [the credential review](docs/CREDENTIAL_REVIEW.md).
 
 | Account | Role | Organization |
 | --- | --- | --- |

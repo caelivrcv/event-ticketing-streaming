@@ -1,11 +1,14 @@
-"""Repeatable, development-only fictional data. Never overwrites existing users."""
+"""Development-only fictional data; password rotation requires an explicit command."""
 
+import argparse
+import os
 from datetime import timedelta
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from app.config import settings
 from app.db import SessionLocal, now
 from app.models import (
     Organization,
+    AuthSession,
     User,
     Venue,
     Event,
@@ -16,18 +19,64 @@ from app.models import (
     Segment,
 )
 from app.security import password_hash
+from app.errors import require
 from app.modules.reservations import reserve
 from app.modules.commerce import checkout, confirm
 from app.modules.access import check_in
 from app.modules.streaming import checksum
 
-PASSWORD = "DemoStagepass!42"
+DEMO_EMAILS = (
+    "super@demo.test",
+    "admin@aurora.test",
+    "manager@aurora.test",
+    "boxoffice@aurora.test",
+    "entrance@aurora.test",
+    "finance@aurora.test",
+    "stream@aurora.test",
+    "customer@demo.test",
+    "admin@horizon.test",
+)
+
+
+def development_only():
+    require(
+        settings.app_env == "development",
+        "seed_disabled",
+        "Demo credential operations are restricted to APP_ENV=development",
+    )
+
+
+def demo_password():
+    value = os.environ.get("STAGEPASS_DEMO_PASSWORD", "")
+    require(
+        12 <= len(value) <= 256 and value == value.strip(),
+        "demo_password_required",
+        "Set STAGEPASS_DEMO_PASSWORD to 12–256 characters without surrounding whitespace",
+        422,
+    )
+    return value
+
+
+def reset_demo_passwords(db):
+    development_only()
+    value = demo_password()
+    users = db.scalars(select(User).where(User.email.in_(DEMO_EMAILS))).all()
+    require(
+        len(users) == len(DEMO_EMAILS),
+        "demo_missing",
+        "Initialize the complete demo before rotating its passwords",
+    )
+    for user in users:
+        user.password_hash = password_hash(value)
+    db.execute(delete(AuthSession).where(AuthSession.user_id.in_([user.id for user in users])))
+    return len(users)
 
 
 def seed(db):
+    development_only()
     if db.scalar(select(User.id).where(User.email == "super@demo.test")):
         return False
-    hashed = password_hash(PASSWORD)
+    hashed = password_hash(demo_password())
     aurora = Organization(name="Aurora Arts Collective", fee_bps=500)
     horizon = Organization(name="Horizon Learning Guild", fee_bps=700)
     db.add_all([aurora, horizon])
@@ -143,11 +192,25 @@ def seed(db):
 
 
 def main():
-    if settings.app_env != "development":
-        raise SystemExit("Demo seed is restricted to APP_ENV=development")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--reset-demo-passwords",
+        action="store_true",
+        help="Explicitly rotate existing demo account passwords and revoke their sessions",
+    )
+    args = parser.parse_args()
+    development_only()
     with SessionLocal() as db, db.begin():
-        created = seed(db)
-    print("Fictional demo created" if created else "Demo already exists; no changes made")
+        if args.reset_demo_passwords:
+            count = reset_demo_passwords(db)
+            print(f"Updated {count} demo accounts and revoked their sessions; the password was not printed")
+        else:
+            created = seed(db)
+            print(
+                "Fictional demo created using the locally supplied password"
+                if created
+                else "Demo already exists; no changes made"
+            )
 
 
 if __name__ == "__main__":

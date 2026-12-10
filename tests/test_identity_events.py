@@ -4,7 +4,7 @@ from sqlalchemy import select
 from app.main import app
 from app.models import AuthSession, User
 from app.db import now
-from conftest import command, purchase
+from conftest import TEST_PASSWORD, command, purchase
 
 
 def test_tenant_lists_and_detail_isolation(clients, event):
@@ -50,7 +50,7 @@ def test_cookie_csrf_and_bearer_auth():
     with TestClient(app) as client:
         assert client.get("/api/v1/auth/me").status_code == 401
         response = client.post(
-            "/api/v1/auth/login", json={"email": "customer@demo.test", "password": "DemoStagepass!42"}
+            "/api/v1/auth/login", json={"email": "customer@demo.test", "password": TEST_PASSWORD}
         )
         assert response.status_code == 200
         assert "HttpOnly" in response.headers.get_list("set-cookie")[0]

@@ -88,7 +88,7 @@ function shell() {
   }
 }
 async function loginPage() {
-  main.innerHTML = `<div class="auth panel"><h1>Welcome to Stagepass</h1><p class="muted">Your events, tickets and entrances in one place.</p><form id="login-form">${field('email','Email','email','','required autocomplete="username"')}${field('password','Password','password','','required autocomplete="current-password"')}<button class="btn btn-primary w-100">Sign in</button><div class="form-error"></div></form><details><summary>Local demo accounts</summary><p>Use <strong>customer@demo.test</strong> or <strong>admin@aurora.test</strong>.<br>Password: <code>DemoStagepass!42</code></p><p class="muted">All accounts and transactions are fictional.</p></details></div>`;
+  main.innerHTML = `<div class="auth panel"><h1>Welcome to Stagepass</h1><p class="muted">Your events, tickets and entrances in one place.</p><form id="login-form">${field('email','Email','email','','required autocomplete="username"')}${field('password','Password','password','','required autocomplete="current-password"')}<button class="btn btn-primary w-100">Sign in</button><div class="form-error"></div></form><details><summary>Local demo accounts</summary><p>Use <strong>customer@demo.test</strong> or <strong>admin@aurora.test</strong>.<br>Ask the local operator for the password assigned when the demo was seeded.</p><p class="muted">All accounts and transactions are fictional.</p></details></div>`;
   if(document.body.dataset.demo !== 'true') $('details', main)?.remove();
   bindForm('login-form', async values => {
     const result = await post('/auth/login', values);
